@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KPIs nueva app TotalPlay</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc; /* slate-50 */
+        }
+        .kpi-card {
+            transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+        }
+        .kpi-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+        }
+        /* Custom scrollbar for webkit browsers */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9; /* slate-100 */
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1; /* slate-300 */
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8; /* slate-400 */
+        }
+        .tab-active {
+            border-color: #4f46e5; /* indigo-600 */
+            color: #4f46e5;
+        }
+    </style>
+</head>
+<body class="text-slate-700">
+
+    <div class="flex flex-col min-h-screen">
+        <!-- Header -->
+        <header class="bg-slate-900 border-b border-slate-700 sticky top-0 z-10">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex items-center justify-between h-16">
+                    <div class="flex items-center space-x-4">
+                        <img src="https://totalplay.com/assetsv2/img/header/totalplay-logoWhite.svg" alt="Logo de TotalPlay" class="h-7" onerror="this.onerror=null;this.src='https://placehold.co/120x28/FFFFFF/000000?text=TotalPlay';">
+                        <h1 class="text-xl font-semibold text-white">KPIs nueva app TotalPlay</h1>
+                    </div>
+                    <div class="flex items-center space-x-2 md:space-x-4">
+                        <!-- Filters -->
+                        <div class="relative">
+                            <select class="appearance-none rounded-lg border border-slate-600 bg-slate-800 text-white py-2 pl-3 pr-8 text-sm font-medium hover:border-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                                <option>Últimos 30 días</option>
+                                <option>Últimos 90 días</option>
+                                <option>Este trimestre</option>
+                                <option>Este año</option>
+                            </select>
+                            <svg class="w-5 h-5 text-slate-400 absolute top-1/2 right-2 -translate-y-1/2 pointer-events-none" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                               <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 15L12 18.75 15.75 15m-7.5-6L12 5.25 15.75 9" />
+                            </svg>
+                        </div>
+                         <div class="relative">
+                            <select class="appearance-none rounded-lg border border-slate-600 bg-slate-800 text-white py-2 pl-3 pr-8 text-sm font-medium hover:border-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                                <option>Todos los segmentos</option>
+                                <option>Familias</option>
+                                <option>Jóvenes Profesionales</option>
+                                <option>Heavy Streamers</option>
+                            </select>
+                            <svg class="w-5 h-5 text-slate-400 absolute top-1/2 right-2 -translate-y-1/2 pointer-events-none" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                               <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 15L12 18.75 15.75 15m-7.5-6L12 5.25 15.75 9" />
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Tab Navigation -->
+        <div class="bg-white border-b border-slate-200">
+            <nav class="-mb-px flex space-x-8 px-4 sm:px-6 lg:px-8" aria-label="Tabs">
+                <button id="tab-operativos" class="tab-button whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm tab-active">
+                    Operativos
+                </button>
+                <button id="tab-estrategicos" class="tab-button text-slate-500 hover:text-slate-700 hover:border-slate-300 whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm border-transparent">
+                    Estratégicos
+                </button>
+            </nav>
+        </div>
+
+        <!-- Main Content -->
+        <main class="flex-1 p-4 sm:p-6 lg:p-8">
+            <!-- Operativos Content -->
+            <div id="content-operativos" class="tab-content">
+                <div class="max-w-7xl mx-auto">
+                    <!-- Description -->
+                    <div class="mb-6">
+                        <p class="text-slate-600 text-sm">
+                            Indicadores de desempeño técnico y de experiencia de la app. Miden estabilidad, eficiencia y usabilidad de los flujos críticos, asegurando que la plataforma funcione de manera consistente y confiable para el usuario final.
+                        </p>
+                    </div>
+
+                    <!-- Funnel de Enrolamiento -->
+                    <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm mb-6">
+                        <h3 class="text-lg font-semibold text-slate-800 mb-4">Funnel de Enrolamiento</h3>
+                        <div class="space-y-3">
+                            <!-- Step 1: Descarga -->
+                            <div class="flex items-center">
+                                <div class="w-1/4 text-sm text-right pr-4 font-medium text-slate-600">Descarga</div>
+                                <div class="w-3/4">
+                                    <div class="bg-blue-500 p-2 text-white rounded-r-md relative text-center" style="width: 100%;">
+                                        <span class="font-bold">15,230</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- Step 2: Registro -->
+                            <div class="flex items-center">
+                                <div class="w-1/4 text-sm text-right pr-4 font-medium text-slate-600">Registro</div>
+                                <div class="w-3/4">
+                                    <div class="bg-blue-600 p-2 text-white rounded-r-md relative text-center" style="width: 85%;">
+                                        <span class="font-bold">12,945</span>
+                                        <span class="absolute right-0 top-1/2 transform translate-x-full pl-3 text-xs text-green-600 font-semibold whitespace-nowrap">85% conv.</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- Step 3: Login -->
+                            <div class="flex items-center">
+                                <div class="w-1/4 text-sm text-right pr-4 font-medium text-slate-600">Login</div>
+                                <div class="w-3/4">
+                                    <div class="bg-blue-700 p-2 text-white rounded-r-md relative text-center" style="width: 70%;">
+                                        <span class="font-bold">10,684</span>
+                                        <span class="absolute right-0 top-1/2 transform translate-x-full pl-3 text-xs text-green-600 font-semibold whitespace-nowrap">82.5% conv.</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- Step 4: Primer Uso -->
+                            <div class="flex items-center">
+                                <div class="w-1/4 text-sm text-right pr-4 font-medium text-slate-600">Primer Uso</div>
+                                <div class="w-3/4">
+                                    <div class="bg-blue-800 p-2 text-white rounded-r-md relative text-center" style="width: 60%;">
+                                        <span class="font-bold">9,134</span>
+                                        <span class="absolute right-0 top-1/2 transform translate-x-full pl-3 text-xs text-green-600 font-semibold whitespace-nowrap">85.5% conv.</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Main Grid Layout -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <!-- Descargas de la App -->
+                        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                            <h3 class="text-lg font-semibold text-slate-800 mb-4">Descargas de la App</h3>
+                            <div class="h-80"><canvas id="appDownloadsChart"></canvas></div>
+                        </div>
+
+                        <!-- Usuarios por tipo de contrato -->
+                        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                            <h3 class="text-lg font-semibold text-slate-800 mb-4">Distribución de Usuarios por Contrato</h3>
+                            <div class="h-80"><canvas id="userContractChart"></canvas></div>
+                        </div>
+
+                        <!-- Score de la App -->
+                        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm md:col-span-2">
+                             <h3 class="text-lg font-semibold text-slate-800 mb-4">Score de la App</h3>
+                             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                                <div class="text-center bg-slate-50 p-4 rounded-lg">
+                                    <p class="text-sm text-slate-500">App Store</p>
+                                    <p class="text-3xl font-bold text-slate-800">1.4 <span class="text-lg text-amber-400">★</span></p>
+                                    <p class="text-xs text-slate-400">de 1.2k reseñas</p>
+                                </div>
+                                <div class="text-center bg-slate-50 p-4 rounded-lg">
+                                    <p class="text-sm text-slate-500">Play Store</p>
+                                    <p class="text-3xl font-bold text-slate-800">1.5 <span class="text-lg text-amber-400">★</span></p>
+                                    <p class="text-xs text-slate-400">de 3.4k reseñas</p>
+                                </div>
+                                <div class="text-center bg-slate-50 p-4 rounded-lg">
+                                    <p class="text-sm text-slate-500">Promedio General</p>
+                                    <p class="text-3xl font-bold text-slate-800">1.5 <span class="text-lg text-amber-400">★</span></p>
+                                    <p class="text-xs text-slate-400">de 4.6k reseñas</p>
+                                </div>
+                             </div>
+                             <div class="mt-4 pt-4 border-t border-slate-200">
+                                <h4 class="text-md font-semibold text-slate-700 mb-2">Desglose de Calificación</h4>
+                                <div class="h-24"><canvas id="reviewTypeChart"></canvas></div>
+                             </div>
+                        </div>
+
+                        <!-- Métricas Técnicas y de Uso -->
+                        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm md:col-span-2">
+                            <h3 class="text-lg font-semibold text-slate-800 mb-4">Métricas Técnicas y de Interacción</h3>
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
+                                <div class="text-center bg-slate-50 p-4 rounded-lg">
+                                    <p class="text-sm text-slate-500">Uptime (24h)</p>
+                                    <p class="text-3xl font-bold text-green-600">99.98%</p>
+                                </div>
+                                <div class="text-center bg-slate-50 p-4 rounded-lg">
+                                    <p class="text-sm text-slate-500">Sesiones sin Crushes</p>
+                                    <p class="text-3xl font-bold text-green-600">99.7%</p>
+                                </div>
+                                <div class="text-center bg-slate-50 p-4 rounded-lg">
+                                    <p class="text-sm text-slate-500">Bugs Reportados</p>
+                                    <p class="text-3xl font-bold text-amber-600">23</p>
+                                    <p class="text-xs text-slate-400">8 críticos</p>
+                                </div>
+                                <div class="text-center bg-slate-50 p-4 rounded-lg">
+                                    <p class="text-sm text-slate-500">Tiempo de Uso Prom.</p>
+                                    <p class="text-3xl font-bold text-slate-800">8m 15s</p>
+                                </div>
+                            </div>
+                            <div class="mt-4 pt-4 border-t border-slate-200">
+                               <h4 class="text-md font-semibold text-slate-700 mb-2">Uso por Módulo de la App</h4>
+                               <div class="h-80"><canvas id="moduleUsageChart"></canvas></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Estrategicos Content -->
+            <div id="content-estrategicos" class="tab-content hidden">
+                <div class="max-w-7xl mx-auto">
+                    <!-- Description -->
+                    <div class="mb-6">
+                        <p class="text-slate-600 text-sm">
+                            Su objetivo es mostrar cómo la plataforma contribuye directamente a los resultados estratégicos de TotalPlay.
+                        </p>
+                    </div>
+
+                    <!-- Sections Grid -->
+                    <div class="space-y-8">
+                        
+                        <!-- Adopción y Alcance -->
+                        <section>
+                            <h2 class="text-xl font-semibold text-slate-800 mb-4">Adopción y Alcance</h2>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-3 gap-4 sm:gap-6 mb-6">
+                                <div class="kpi-card bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                                    <h3 class="text-sm font-medium text-slate-500">Usuarios Activos Mensuales (MAU)</h3>
+                                    <p class="text-3xl font-bold text-slate-800 mt-2">1.2M</p>
+                                    <p class="text-sm text-green-600 mt-1">+5.2% MoM</p>
+                                </div>
+                                <div class="kpi-card bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                                    <h3 class="text-sm font-medium text-slate-500">Usuarios Activos Semanales (WAU)</h3>
+                                    <p class="text-3xl font-bold text-slate-800 mt-2">450k</p>
+                                </div>
+                                <div class="kpi-card bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                                    <h3 class="text-sm font-medium text-slate-500">Usuarios Activos Diarios (DAU)</h3>
+                                    <p class="text-3xl font-bold text-slate-800 mt-2">150k</p>
+                                    <p class="text-sm text-slate-500 mt-1">DAU/MAU (Stickiness): <span class="font-semibold">12.5%</span></p>
+                                </div>
+                            </div>
+                            <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                                <h3 class="text-lg font-semibold text-slate-800 mb-4">Crecimiento de Usuarios</h3>
+                                <div class="h-80"><canvas id="userGrowthChart"></canvas></div>
+                            </div>
+                        </section>
+
+                        <!-- Retención y Churn -->
+                        <section>
+                             <h2 class="text-xl font-semibold text-slate-800 mb-4">Retención y Churn</h2>
+                             <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                                <div class="lg:col-span-2 bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                                    <h3 class="text-lg font-semibold text-slate-800 mb-4">Cohortes de Retención</h3>
+                                    <div class="h-80"><canvas id="retentionCohortsChart"></canvas></div>
+                                </div>
+                                <div class="kpi-card bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-center">
+                                    <h3 class="text-sm font-medium text-slate-500">Tasa de Churn Mensual</h3>
+                                    <p class="text-4xl font-bold text-red-600 mt-2">4.1%</p>
+                                    <p class="text-sm text-red-500 mt-1">Tendencia al alza</p>
+                                </div>
+                             </div>
+                        </section>
+
+                        <!-- Engagement y Conversión -->
+                        <section>
+                            <h2 class="text-xl font-semibold text-slate-800 mb-4">Engagement y Conversión</h2>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+                                <div class="kpi-card bg-white p-5 rounded-xl border border-slate-200 shadow-sm lg:col-span-2">
+                                     <h3 class="text-lg font-semibold text-slate-800 mb-2">Completion Rate de Flujos Críticos</h3>
+                                     <div class="space-y-2 text-sm mt-4">
+                                        <div class="flex justify-between items-center"><span>Pago de Factura</span><span class="font-bold text-green-600">92%</span></div>
+                                        <div class="w-full bg-slate-200 rounded-full h-2.5"><div class="bg-green-500 h-2.5 rounded-full" style="width: 92%"></div></div>
+                                        <div class="flex justify-between items-center mt-2"><span>Ticket de Soporte</span><span class="font-bold text-amber-600">78%</span></div>
+                                        <div class="w-full bg-slate-200 rounded-full h-2.5"><div class="bg-amber-500 h-2.5 rounded-full" style="width: 78%"></div></div>
+                                        <div class="flex justify-between items-center mt-2"><span>Contratación Servicio</span><span class="font-bold text-blue-600">65%</span></div>
+                                        <div class="w-full bg-slate-200 rounded-full h-2.5"><div class="bg-blue-500 h-2.5 rounded-full" style="width: 65%"></div></div>
+                                     </div>
+                                </div>
+                                <div class="kpi-card bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                                    <h3 class="text-sm font-medium text-slate-500">CTR del CTA Principal (Home)</h3>
+                                    <p class="text-3xl font-bold text-slate-800 mt-2">18.3%</p>
+                                </div>
+                                <div class="kpi-card bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                                    <h3 class="text-sm font-medium text-slate-500">TTF-Action (Primera Acción)</h3>
+                                    <p class="text-3xl font-bold text-slate-800 mt-2">3m 45s</p>
+                                </div>
+                            </div>
+                        </section>
+                        
+                        <!-- Monetización -->
+                        <section>
+                            <h2 class="text-xl font-semibold text-slate-800 mb-4">Monetización</h2>
+                             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                                <div class="kpi-card bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                                    <h3 class="text-sm font-medium text-slate-500">ARPU (Ingreso Prom./Usuario)</h3>
+                                    <p class="text-3xl font-bold text-slate-800 mt-2">$5.72</p>
+                                </div>
+                                <div class="kpi-card bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                                    <h3 class="text-sm font-medium text-slate-500">AOV (Ticket Promedio)</h3>
+                                    <p class="text-3xl font-bold text-slate-800 mt-2">$25.50</p>
+                                </div>
+                                <div class="lg:col-span-2 bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                                    <h3 class="text-lg font-semibold text-slate-800 mb-4">GMV (Marketplace)</h3>
+                                    <div class="h-48"><canvas id="gmvChart"></canvas></div>
+                                </div>
+                                <div class="lg:col-span-4 bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                                    <h3 class="text-lg font-semibold text-slate-800 mb-4">Attach-Rate a Servicios Adicionales</h3>
+                                    <div class="h-64"><canvas id="attachRateChart"></canvas></div>
+                                </div>
+                             </div>
+                        </section>
+                        
+                        <!-- Segmentación y Cobertura -->
+                        <section>
+                            <h2 class="text-xl font-semibold text-slate-800 mb-4">Segmentación y Cobertura</h2>
+                            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                                <div class="kpi-card bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                                    <h3 class="text-lg font-semibold text-slate-800 mb-4">Usuarios Perfilados</h3>
+                                    <div class="h-48"><canvas id="profilingChart"></canvas></div>
+                                </div>
+                                <div class="lg:col-span-2 bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                                    <h3 class="text-lg font-semibold text-slate-800 mb-4">Cobertura de Mensajería</h3>
+                                    <div class="h-48"><canvas id="messagingCoverageChart"></canvas></div>
+                                </div>
+                            </div>
+                        </section>
+
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        // Register the datalabels plugin globally
+        Chart.register(ChartDataLabels);
+
+        const tabs = document.querySelectorAll('.tab-button');
+        const tabContents = document.querySelectorAll('.tab-content');
+
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                // Deactivate all tabs
+                tabs.forEach(item => {
+                    item.classList.remove('tab-active');
+                    item.classList.add('text-slate-500', 'hover:text-slate-700', 'hover:border-slate-300', 'border-transparent');
+                });
+                
+                // Hide all content
+                tabContents.forEach(content => {
+                    content.classList.add('hidden');
+                });
+
+                // Activate clicked tab
+                tab.classList.add('tab-active');
+                tab.classList.remove('text-slate-500', 'hover:text-slate-700', 'hover:border-slate-300', 'border-transparent');
+
+                // Show corresponding content
+                const targetContentId = tab.id.replace('tab-', 'content-');
+                document.getElementById(targetContentId).classList.remove('hidden');
+            });
+        });
+
+        // --- Chart Initialization ---
+        const chartDefaultOptions = {
+            maintainAspectRatio: false,
+            responsive: true,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: { boxWidth: 12, padding: 20, font: { family: "'Inter', sans-serif" } }
+                },
+                datalabels: {
+                    display: false // Disable datalabels by default for most charts
+                }
+            },
+            scales: {
+                x: {
+                    grid: { display: false },
+                    ticks: { font: { family: "'Inter', sans-serif" }}
+                },
+                y: {
+                    grid: { color: '#e2e8f0', borderDash: [5, 5] },
+                    ticks: { font: { family: "'Inter', sans-serif" }}
+                }
+            }
+        };
+
+        // --- Charts for "Estratégicos" Tab ---
+        const userGrowthCtx = document.getElementById('userGrowthChart')?.getContext('2d');
+        if (userGrowthCtx) {
+            new Chart(userGrowthCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul'],
+                    datasets: [{
+                        label: 'Usuarios Registrados',
+                        data: [500000, 600000, 750000, 900000, 1050000, 1150000, 1250000],
+                        borderColor: '#a8a29e', // stone-400
+                        borderDash: [5, 5],
+                        tension: 0.4,
+                    }, {
+                        label: 'Usuarios Activos (MAU)',
+                        data: [400000, 480000, 600000, 750000, 900000, 1000000, 1200000],
+                        borderColor: '#4f46e5',
+                        backgroundColor: 'rgba(79, 70, 229, 0.1)',
+                        tension: 0.4,
+                        fill: true,
+                    }]
+                },
+                options: chartDefaultOptions,
+            });
+        }
+        
+        const retentionCohortsCtx = document.getElementById('retentionCohortsChart')?.getContext('2d');
+        if (retentionCohortsCtx) {
+            new Chart(retentionCohortsCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul'],
+                    datasets: [{
+                        label: 'Retención D7',
+                        data: [40, 42, 38, 39, 41, 43, 39],
+                        borderColor: '#3b82f6', // blue-500
+                        backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                        fill: true,
+                        tension: 0.3
+                    }, {
+                        label: 'Retención D30',
+                        data: [22, 21, 23, 20, 19, 21, 18],
+                        borderColor: '#8b5cf6', // violet-500
+                        backgroundColor: 'rgba(139, 92, 246, 0.1)',
+                        fill: true,
+                        tension: 0.3
+                    }]
+                },
+                options: {
+                    ...chartDefaultOptions,
+                    scales: { ...chartDefaultOptions.scales, y: { ...chartDefaultOptions.scales.y, ticks: { callback: value => value + '%' } } }
+                }
+            });
+        }
+        
+        const gmvCtx = document.getElementById('gmvChart')?.getContext('2d');
+        if (gmvCtx) {
+            new Chart(gmvCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun'],
+                    datasets: [{
+                        label: 'GMV',
+                        data: [120000, 150000, 135000, 170000, 190000, 210000],
+                        borderColor: '#10b981', // emerald-500
+                        backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                        tension: 0.3,
+                        fill: true
+                    }]
+                },
+                options: {
+                    ...chartDefaultOptions,
+                    plugins: { ...chartDefaultOptions.plugins, legend: { display: false } },
+                    scales: { ...chartDefaultOptions.scales, y: { ...chartDefaultOptions.scales.y, ticks: { callback: value => '$' + (value/1000) + 'k' } } }
+                }
+            });
+        }
+
+        const attachRateCtx = document.getElementById('attachRateChart')?.getContext('2d');
+        if (attachRateCtx) {
+            new Chart(attachRateCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Upgrade de Plan', 'Paquete Premium TV', 'Gaming Pack', 'Seguridad Hogar'],
+                    datasets: [{
+                        label: '% de Usuarios',
+                        data: [12, 8, 5, 3],
+                        backgroundColor: ['#4f46e5', '#3b82f6', '#8b5cf6', '#a8a29e'],
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    ...chartDefaultOptions,
+                    plugins: { 
+                        ...chartDefaultOptions.plugins, 
+                        legend: { display: false },
+                        datalabels: { display: true, color: 'white', font: {weight: 'bold'}, formatter: v => v + '%'}
+                    },
+                    scales: { ...chartDefaultOptions.scales, y: { ...chartDefaultOptions.scales.y, ticks: { callback: value => value + '%' } } }
+                }
+            });
+        }
+
+        const profilingCtx = document.getElementById('profilingChart')?.getContext('2d');
+        if (profilingCtx) {
+            new Chart(profilingCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Perfil 1:1 (Personalizado)', 'Perfil 1:Some (Segmentado)'],
+                    datasets: [{
+                        data: [20, 80],
+                        backgroundColor: ['#10b981', '#64748b'],
+                        borderWidth: 0,
+                    }]
+                },
+                options: { 
+                    ...chartDefaultOptions, 
+                    cutout: '70%', 
+                    plugins: { 
+                        ...chartDefaultOptions.plugins, 
+                        legend: { position: 'right' },
+                        datalabels: { display: true, color: 'white', font: {weight: 'bold'}, formatter: v => v + '%'}
+                    }
+                }
+            });
+        }
+
+        const messagingCoverageCtx = document.getElementById('messagingCoverageChart')?.getContext('2d');
+        if (messagingCoverageCtx) {
+            new Chart(messagingCoverageCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Push Notifications', 'Email Marketing', 'In-App Messages'],
+                    datasets: [{
+                        label: 'Alcance',
+                        data: [75, 90, 60],
+                        backgroundColor: 'rgba(59, 130, 246, 0.5)',
+                        borderRadius: 4
+                    },{
+                        label: 'Tasa de Apertura',
+                        data: [15, 22, 45],
+                        backgroundColor: 'rgba(139, 92, 246, 0.8)',
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    ...chartDefaultOptions,
+                    scales: { ...chartDefaultOptions.scales, y: { ...chartDefaultOptions.scales.y, ticks: { callback: value => value + '%' } } }
+                }
+            });
+        }
+
+
+        // --- Charts for "Operativos" Tab ---
+        const appDownloadsCtx = document.getElementById('appDownloadsChart')?.getContext('2d');
+        if (appDownloadsCtx) {
+            new Chart(appDownloadsCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Semana 1', 'Semana 2', 'Semana 3', 'Semana 4', 'Semana 5', 'Semana 6'],
+                    datasets: [{
+                        label: 'iOS',
+                        data: [1200, 1500, 1300, 1800, 2100, 1900],
+                        borderColor: '#0ea5e9', // sky-500
+                        backgroundColor: 'rgba(14, 165, 233, 0.1)',
+                        tension: 0.3,
+                        fill: true,
+                    }, {
+                        label: 'Android',
+                        data: [2200, 2500, 2400, 2900, 3300, 3100],
+                        borderColor: '#22c55e', // green-500
+                        backgroundColor: 'rgba(34, 197, 94, 0.1)',
+                        tension: 0.3,
+                        fill: true,
+                    }]
+                },
+                options: chartDefaultOptions
+            });
+        }
+        
+        const userContractCtx = document.getElementById('userContractChart')?.getContext('2d');
+        if (userContractCtx) {
+            new Chart(userContractCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Usuarios con Contrato TelCo', 'Usuarios sin Contrato TelCo', 'Usuarios Exploradores'],
+                    datasets: [{
+                        data: [85, 8, 7],
+                        backgroundColor: ['#4f46e5', '#7c3aed', '#a8a29e'],
+                        borderWidth: 0,
+                    }]
+                },
+                options: { 
+                    ...chartDefaultOptions, 
+                    cutout: '70%',
+                    plugins: {
+                        ...chartDefaultOptions.plugins,
+                        legend: { position: 'right' },
+                        datalabels: {
+                            display: true,
+                            formatter: (value, ctx) => {
+                                return value + '%';
+                            },
+                            color: '#fff',
+                            font: {
+                                weight: 'bold',
+                                size: 14,
+                                family: "'Inter', sans-serif"
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        const reviewTypeCtx = document.getElementById('reviewTypeChart')?.getContext('2d');
+        if (reviewTypeCtx) {
+            new Chart(reviewTypeCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Reviews de Marca', 'Reviews de la App'],
+                    datasets: [{
+                        label: 'Calificación Promedio',
+                        data: [1.1, 3.8],
+                        backgroundColor: ['#f43f5e', '#22c55e'], // red-500, green-500
+                        borderRadius: 4,
+                        barPercentage: 0.6
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    maintainAspectRatio: false,
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        datalabels: {
+                            display: true,
+                            anchor: 'end',
+                            align: 'end',
+                            color: '#334155', // slate-700
+                            font: {
+                                weight: 'bold',
+                                family: "'Inter', sans-serif"
+                            },
+                            formatter: (value) => value + ' ★'
+                        }
+                    },
+                    scales: {
+                        x: {
+                            beginAtZero: true,
+                            max: 5,
+                            grid: { 
+                                display: false,
+                                drawBorder: false,
+                            },
+                            ticks: { display: false }
+                        },
+                        y: {
+                            grid: { 
+                                display: false,
+                                drawBorder: false,
+                             },
+                            ticks: { 
+                                font: { 
+                                    family: "'Inter', sans-serif",
+                                    size: 12
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        const moduleUsageCtx = document.getElementById('moduleUsageChart')?.getContext('2d');
+        if (moduleUsageCtx) {
+            new Chart(moduleUsageCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['TV', 'Pagos', 'Soporte', 'Marketplace', 'Asistente AI', 'Club TP Wifi'],
+                    datasets: [{
+                        label: '% de Sesiones con Interacción',
+                        data: [45, 25, 12, 8, 5, 5],
+                        backgroundColor: [
+                            'rgba(79, 70, 229, 0.8)',
+                            'rgba(14, 165, 233, 0.8)',
+                            'rgba(244, 63, 94, 0.8)',
+                            'rgba(245, 158, 11, 0.8)',
+                            'rgba(16, 185, 129, 0.8)',
+                            'rgba(139, 92, 246, 0.8)'
+                        ],
+                        borderRadius: 4,
+                    }]
+                },
+                options: {
+                    maintainAspectRatio: false,
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        datalabels: {
+                            display: true,
+                            anchor: 'end',
+                            align: 'top',
+                            color: '#475569', // slate-600
+                            font: {
+                                weight: 'semibold',
+                                family: "'Inter', sans-serif"
+                            },
+                            formatter: (value) => value + '%'
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: { 
+                                display: false
+                             },
+                            ticks: { 
+                                font: { 
+                                    family: "'Inter', sans-serif",
+                                    size: 12
+                                }
+                            }
+                        },
+                        y: {
+                            beginAtZero: true,
+                            grid: { 
+                                color: '#e2e8f0', 
+                                borderDash: [5, 5] 
+                            },
+                            ticks: { 
+                               callback: value => value + '%',
+                               font: { 
+                                    family: "'Inter', sans-serif",
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+    });
+</script>
+
+</body>
+</html>
+
